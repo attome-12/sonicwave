@@ -1,16 +1,16 @@
-/* --- LinkESP.cpp --- */
+/* --- App.cpp --- */
 
 /* ------------------------------------------
 author: Matt
-date: 20/11/2026
+date: 02/12/2026
 ------------------------------------------ */
 
-#include "LinkESP.h"
+#include "app.h"
 
-LinkESP::LinkESP() {
+App::App() {
     // Constructor
 }
 
-LinkESP::~LinkESP() {
+App::~App() {
     // Destructor
 }

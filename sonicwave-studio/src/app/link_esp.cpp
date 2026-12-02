@@ -1,16 +1,18 @@
-/* --- Synth.cpp --- */
+/* --- LinkESP.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Synth.h"
+#include "app/link_esp.h"
 
-Synth::Synth() {
+LinkESP::LinkESP()
+{
     // Constructor
 }
 
-Synth::~Synth() {
+LinkESP::~LinkESP()
+{
     // Destructor
 }
