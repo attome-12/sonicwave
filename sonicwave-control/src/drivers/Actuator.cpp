@@ -6,10 +6,9 @@ date: 20/11/2026
 ------------------------------------------ */
 
 #include "Actuator.h"
+#include "Peripheral.h"
 
-Actuator::Actuator() {
-    // Constructor
-}
+
 
 Actuator::~Actuator() {
     // Destructor

@@ -7,13 +7,19 @@ Date: 20/11/2026
 
 #ifndef SENSOR_H
 #define SENSOR_H
+#include "Peripheral.h"
 
-class Sensor {
+class Sensor : public Peripheral {
 public:
-    Sensor();
+    Sensor(const char* sensorName, int pinNumber);
     ~Sensor();
+    int getValue();
 
-private:
+
+protected:
+    int value;
+    int pin;
+
 
 };
 

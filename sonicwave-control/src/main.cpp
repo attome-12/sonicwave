@@ -1,16 +1,16 @@
 #include <Arduino.h>
 #include "Led.h"
+#include "Display.h"
 
+Display display;
 
 void setup() {
-  Led led(D5);
-  led.begin();
+  display.init();
+  display.AfficherStep(0, Display::HIHATS);
   delay(1000);
-  led.AllumeLed();
+  display.AfficherStep(1, Display::SNARE);
   delay(1000);
-  led.EteintLed();
-  delay(1000);
-  led.ToogleLed();  
+  display.AfficherStep(2, Display::BASS);
 }
 
 void loop() {

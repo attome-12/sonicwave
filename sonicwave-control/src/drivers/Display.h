@@ -8,8 +8,10 @@ Date: 20/11/2026
 #ifndef DISPLAY_H
 #define DISPLAY_H
 #include <Arduino.h>
+#include <rgb_lcd.h>
+#include "Actuator.h"
 
-class Display {
+class Display : public Actuator {
 public:
     Display();
     ~Display();
@@ -20,14 +22,18 @@ public:
     static const uint8_t SNARE = 0b010;
     static const uint8_t BASS = 0b100;
 
-    void CreerCaractere(uint8_t insturments);
-    void AddPas(uint8_t col, uint8_t instruments);
-    void AddSynth(char note, uint8_t col);
-
+    void init();
+    void CreerCaractere();
+    void addInstrument(uint8_t col, uint8_t instrument);
+    void removeInstrument(uint8_t col, uint8_t instrument);
+    void toggleInstrument(uint8_t col, uint8_t instrument);
+    void AfficherStep(uint8_t col, uint8_t step);
+    uint8_t getStep(uint8_t col) const;
 
 
 private:
-
+    rgb_lcd _lcd;
+    uint8_t _steps[COL]; // Tableau pour stocker l'état des instruments pour chaque colonne
 };
 
 #endif // DISPLAY_H

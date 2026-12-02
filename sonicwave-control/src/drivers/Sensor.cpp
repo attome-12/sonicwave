@@ -6,11 +6,13 @@ date: 20/11/2026
 ------------------------------------------ */
 
 #include "Sensor.h"
+#include "Peripheral.h"
 
-Sensor::Sensor() {
-    // Constructor
-}
+Sensor::Sensor(const char* sensorName, int pinNumber) 
+: Peripheral(sensorName), pin(pinNumber) {
+        // Constructor
+    }
 
-Sensor::~Sensor() {
-    // Destructor
+int Sensor::getValue() {
+    return value;
 }

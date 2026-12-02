@@ -7,7 +7,7 @@ date: 20/11/2026
 
 #include "Led.h"
 
-Led::Led(uint8_t pin) : _pin(pin){
+Led::Led(uint8_t pin) : Actuator("LED"), _pin(pin){
     // Constructor
 }
 
@@ -38,9 +38,9 @@ void Led::ToogleLed(){
     }
 };
 
-void Led::ClignoterLed(int del) {
+void Led::ClignoterLed(int d) {
     AllumeLed();
-    delay(del);
+    delay(d);
     EteintLed();
-    delay(del);
+    delay(d);
 };
