@@ -888,7 +888,8 @@ std::vector<Step> App::esp_compiledb() const {
 }
 
 std::vector<Step> App::studio_configure() const {
-  return {studio_step({"cmake", "-S", ".", "-B", "build",
+  return {studio_step({"rm", "-rf", "build"}),
+          studio_step({"cmake", "-S", ".", "-B", "build",
                        std::string("-DCMAKE_BUILD_TYPE=") + BUILD_TYPE,
                        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"})};
 }

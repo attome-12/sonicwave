@@ -1,0 +1,117 @@
+/* --- AudioEngine.cpp --- */
+
+/* ------------------------------------------
+author: Matt
+date: 25/11/2026
+------------------------------------------ */
+
+#include "services/audio_engine.h"
+
+#include <chrono>
+#include <cstdio>
+
+namespace
+{
+  void printEvent(const BeatEvent &e, double sampleRate)
+  {
+    std::printf("[%9.3f s] mesure %d, beat %d, pas %2d/16, %.1f BPM\n",
+                e.frame / sampleRate, e.bar, (e.step - 1) / 4 + 1, e.step, e.bpm);
+  }
+} // namespace
+
+AudioEngine::AudioEngine()
+{
+}
+
+AudioEngine::~AudioEngine()
+{
+  stop();
+}
+
+void AudioEngine::setBpm(double bpm)
+{
+  sequencer_.bpm.store(bpm);
+}
+
+bool AudioEngine::start()
+{
+  ma_device_config config = ma_device_config_init(ma_device_type_playback);
+  config.playback.format = ma_format_f32;
+  config.playback.channels = 2;
+  config.sampleRate = DEFAULT_SAMPLE_RATE;
+  config.dataCallback = &AudioEngine::dataCallback;
+  config.pUserData = this;
+
+  if (ma_device_init(NULL, &config, &device_) != MA_SUCCESS)
+  {
+    std::fprintf(stderr, "Impossible d'initialiser le périphérique audio\n");
+    return false;
+  }
+  deviceReady_ = true;
+  sampleRate_ = static_cast<double>(device_.sampleRate);
+
+  if (ma_device_start(&device_) != MA_SUCCESS)
+  {
+    std::fprintf(stderr, "Impossible de démarrer le périphérique audio\n");
+    stop();
+    return false;
+  }
+
+  running_ = true;
+  logger_ = std::thread(&AudioEngine::loggerLoop, this);
+  return true;
+}
+
+void AudioEngine::stop()
+{
+  if (deviceReady_)
+  {
+    ma_device_uninit(&device_); // arrête le callback avant de quitter le logger
+    deviceReady_ = false;
+  }
+  running_ = false;
+  if (logger_.joinable())
+    logger_.join();
+}
+
+void AudioEngine::dataCallback(ma_device *device, void *output,
+                               const void * /*input*/, ma_uint32 frameCount)
+{
+  auto *self = static_cast<AudioEngine *>(device->pUserData);
+  self->process(static_cast<float *>(output), frameCount);
+}
+
+// Exécuté dans le thread audio : aucune allocation, aucun print, aucun verrou
+void AudioEngine::process(float *out, ma_uint32 frameCount)
+{
+  for (ma_uint32 i = 0; i < frameCount; ++i)
+  {
+    if (sequencer_.isStepDue(framePosition_))
+    {
+      sequencer_.fireStep(sampleRate_, drumKit_, logQueue_);
+    }
+
+    float left = 0.0f;
+    float right = 0.0f;
+    drumKit_.renderFrame(left, right);
+    out[i * 2] = left;
+    out[i * 2 + 1] = right;
+
+    framePosition_ += 1.0;
+  }
+}
+
+// Thread de log : lit la file et affiche, hors du thread audio
+void AudioEngine::loggerLoop()
+{
+  BeatEvent e;
+  while (running_.load())
+  {
+    while (logQueue_.pop(e))
+      printEvent(e, sampleRate_);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+
+  while (logQueue_.pop(e))
+    printEvent(e, sampleRate_); // vider le reste
+}

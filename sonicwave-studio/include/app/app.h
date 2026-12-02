@@ -1,20 +1,20 @@
-/* --- Synth.h --- */
+/* --- App.h --- */
 
 /* ------------------------------------------
 Author: Matt
-Date: 20/11/2026
+Date: 02/12/2026
 ------------------------------------------ */
 
-#ifndef SYNTH_H
-#define SYNTH_H
+#ifndef APP_H
+#define APP_H
 
-class Synth {
+class App {
 public:
-    Synth();
-    ~Synth();
+    App();
+    ~App();
 
 private:
 
 };
 
-#endif // SYNTH_H
+#endif // APP_H

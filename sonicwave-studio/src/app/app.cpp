@@ -1,16 +1,16 @@
-/* --- Synth.cpp --- */
+/* --- App.cpp --- */
 
 /* ------------------------------------------
 author: Matt
-date: 20/11/2026
+date: 02/12/2026
 ------------------------------------------ */
 
-#include "synth.h"
+#include "app.h"
 
-Synth::Synth() {
+App::App() {
     // Constructor
 }
 
-Synth::~Synth() {
+App::~App() {
     // Destructor
 }
