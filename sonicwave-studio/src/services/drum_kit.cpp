@@ -27,6 +27,9 @@ DrumKit::DrumKit()
 
 DrumKit::~DrumKit()
 {
+    delete samples_[DrumSound::Kick];
+    delete samples_[DrumSound::Snare];
+    delete samples_[DrumSound::HiHat];
 }
 
 DrumPattern DrumKit::makeEmptyPattern()

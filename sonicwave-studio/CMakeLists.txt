@@ -27,7 +27,7 @@ if(NOT miniaudio_POPULATED)
     FetchContent_Populate(miniaudio)
 endif()
 
-add_library(miniaudio_lib STATIC src/miniaudio_impl.cpp)
+add_library(miniaudio_lib STATIC src/drivers/audio/miniaudio_impl.cpp)
 target_include_directories(miniaudio_lib PUBLIC ${miniaudio_SOURCE_DIR})
 
 find_package(Threads REQUIRED)
@@ -39,14 +39,18 @@ endif()
 #==================================================== APPLICATION
 add_executable(sw-studio
     src/main.cpp
-    src/app/link_esp.cpp
+    src/app/app.cpp
+    src/drivers/link_esp.cpp
     src/services/audio_engine.cpp
     src/services/drum_kit.cpp
     src/services/sample.cpp
     src/services/sequencer.cpp
+    src/drivers/audio/miniaudio_impl.cpp
 )
 
 # Racine des headers du projet : les includes sont relatifs à include/
 target_include_directories(sw-studio PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_include_directories(sw-studio PRIVATE ${CMAKE_SOURCE_DIR}/include/core)
+target_include_directories(sw-studio PRIVATE ${CMAKE_SOURCE_DIR}/include/drivers)
 
 target_link_libraries(sw-studio PRIVATE serial_cpp::serial_cpp miniaudio_lib)

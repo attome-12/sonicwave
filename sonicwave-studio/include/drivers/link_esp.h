@@ -8,13 +8,15 @@ Date: 20/11/2026
 #ifndef LINKESP_H
 #define LINKESP_H
 
-class LinkESP {
+class LinkESP
+{
 public:
     LinkESP();
     ~LinkESP();
 
-private:
+    void notifyStep(int stepInBar);
 
+private:
 };
 
 #endif // LINKESP_H

@@ -28,9 +28,34 @@ AudioEngine::~AudioEngine()
   stop();
 }
 
-void AudioEngine::setBpm(double bpm)
+void AudioEngine::setDrumKit(DrumKit &kit)
 {
-  sequencer_.bpm.store(bpm);
+  drumKit_ = &kit;
+}
+
+void AudioEngine::setSequencer(Sequencer &seq)
+{
+  sequencer_ = &seq;
+}
+
+void AudioEngine::setEventQueue(EventQueue &queue)
+{
+  logQueue_ = &queue;
+}
+
+DrumKit &AudioEngine::getDrumKit()
+{
+  return *drumKit_;
+}
+
+Sequencer &AudioEngine::getSequencer()
+{
+  return *sequencer_;
+}
+
+EventQueue &AudioEngine::getEventQueue()
+{
+  return *logQueue_;
 }
 
 bool AudioEngine::start()
@@ -86,14 +111,14 @@ void AudioEngine::process(float *out, ma_uint32 frameCount)
 {
   for (ma_uint32 i = 0; i < frameCount; ++i)
   {
-    if (sequencer_.isStepDue(framePosition_))
+    if (sequencer_->isStepDue(framePosition_))
     {
-      sequencer_.fireStep(sampleRate_, drumKit_, logQueue_);
+      sequencer_->fireStep(sampleRate_);
     }
 
     float left = 0.0f;
     float right = 0.0f;
-    drumKit_.renderFrame(left, right);
+    drumKit_->renderFrame(left, right);
     out[i * 2] = left;
     out[i * 2 + 1] = right;
 
@@ -107,11 +132,11 @@ void AudioEngine::loggerLoop()
   BeatEvent e;
   while (running_.load())
   {
-    while (logQueue_.pop(e))
+    while (logQueue_->pop(e))
       printEvent(e, sampleRate_);
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
   }
 
-  while (logQueue_.pop(e))
+  while (logQueue_->pop(e))
     printEvent(e, sampleRate_); // vider le reste
 }
