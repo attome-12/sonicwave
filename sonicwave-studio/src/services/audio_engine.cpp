@@ -9,13 +9,17 @@ date: 25/11/2026
 
 #include <chrono>
 #include <cstdio>
+#include <iostream>
 
 namespace
 {
   void printEvent(const BeatEvent &e, double sampleRate)
   {
-    std::printf("[%9.3f s] mesure %d, beat %d, pas %2d/16, %.1f BPM\n",
-                e.frame / sampleRate, e.bar, (e.step - 1) / 4 + 1, e.step, e.bpm);
+    std::cout << "[" << e.frame / sampleRate
+              << "s] mesure " << e.bar
+              << ", beat " << (e.step - 1) / 4 + 1
+              << ", pas " << e.step << "/16"
+              << ", " << e.bpm << " BPM" << std::endl;
   }
 } // namespace
 
@@ -60,30 +64,33 @@ EventQueue &AudioEngine::getEventQueue()
 
 bool AudioEngine::start()
 {
+  // Stop any already-running device to ensure a clean start
+  stop();
+  std::cout << "1\n";
   ma_device_config config = ma_device_config_init(ma_device_type_playback);
   config.playback.format = ma_format_f32;
   config.playback.channels = 2;
   config.sampleRate = DEFAULT_SAMPLE_RATE;
   config.dataCallback = &AudioEngine::dataCallback;
   config.pUserData = this;
-
+  std::cout << "2\n";
   if (ma_device_init(NULL, &config, &device_) != MA_SUCCESS)
   {
-    std::fprintf(stderr, "Impossible d'initialiser le périphérique audio\n");
+    std::cout << " [AUDIO] Impossible d'initialiser le périphérique audio" << std::endl;
     return false;
   }
   deviceReady_ = true;
   sampleRate_ = static_cast<double>(device_.sampleRate);
-
+  std::cout << "3\n";
   if (ma_device_start(&device_) != MA_SUCCESS)
   {
-    std::fprintf(stderr, "Impossible de démarrer le périphérique audio\n");
+    std::cout << " [AUDIO] Impossible de démarrer le périphérique audio" << std::endl;
     stop();
     return false;
   }
-
+  std::cout << "4\n";
   running_ = true;
-  logger_ = std::thread(&AudioEngine::loggerLoop, this);
+
   return true;
 }
 
@@ -95,8 +102,8 @@ void AudioEngine::stop()
     deviceReady_ = false;
   }
   running_ = false;
-  if (logger_.joinable())
-    logger_.join();
+  // if (logger_.joinable())
+  //   logger_.join();
 }
 
 void AudioEngine::dataCallback(ma_device *device, void *output,
@@ -127,16 +134,16 @@ void AudioEngine::process(float *out, ma_uint32 frameCount)
 }
 
 // Thread de log : lit la file et affiche, hors du thread audio
-void AudioEngine::loggerLoop()
-{
-  BeatEvent e;
-  while (running_.load())
-  {
-    while (logQueue_->pop(e))
-      printEvent(e, sampleRate_);
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  }
+// void AudioEngine::loggerLoop()
+// {
+//   BeatEvent e;
+//   while (running_.load())
+//   {
+//     while (logQueue_->pop(e))
+//       printEvent(e, sampleRate_);
+//     std::this_thread::sleep_for(std::chrono::milliseconds(5));
+//   }
 
-  while (logQueue_->pop(e))
-    printEvent(e, sampleRate_); // vider le reste
-}
+//   while (logQueue_->pop(e))
+//     std::cout << "[AUDIO] " << e.bar << ":" << e.step << " - " << e.bpm << " BPM" << std::endl; // vider le reste
+// }

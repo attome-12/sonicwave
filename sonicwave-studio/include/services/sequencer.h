@@ -50,13 +50,13 @@ public:
 
 private:
   std::atomic<int> bpm_ = DEFAULT_BPM; // écrit par le thread principal
-  
+
   // Initialisation du pattern batterie, par défaut un pattern simple
   DrumPattern pattern_ = DrumKit::makeBasicPattern();
 
-  DrumKit *drumKit_ = nullptr;      // référence vers le singleton DrumKit
-  LinkESP *linkEsp_ = nullptr;      // référence vers le singleton LinkESP
-  EventQueue *logQueue_ = nullptr;  // référence vers le singleton EventQueue
+  DrumKit *drumKit_ = nullptr;     // référence vers le singleton DrumKit
+  LinkESP *linkEsp_ = nullptr;     // référence vers le singleton LinkESP
+  EventQueue *logQueue_ = nullptr; // référence vers le singleton EventQueue
 };
 
 #endif // SEQUENCER_H

@@ -23,6 +23,11 @@ void Sequencer::setEventQueue(EventQueue &queue)
   logQueue_ = &queue;
 }
 
+void Sequencer::setLinkESP(LinkESP &link)
+{
+  linkEsp_ = &link;
+}
+
 void Sequencer::fireStep(double sampleRate)
 {
   if (!drumKit_)
@@ -46,17 +51,20 @@ void Sequencer::fireStep(double sampleRate)
   if (pattern_.hihat[stepInBar])
     drumKit_->trigger(DrumSound::HiHat);
 
-  if (logQueue_)
-  {
-    logQueue_->push(
-        BeatEvent{
-            static_cast<unsigned long long>(stepFrame),
-            bar,
-            stepInBar + 1,
-            currentBpm});
-  }
+  // if (logQueue_)
+  // {
+  //   logQueue_->push(
+  //       BeatEvent{
+  //           static_cast<unsigned long long>(stepFrame),
+  //           bar,
+  //           stepInBar + 1,
+  //           currentBpm});
+  // }
 
-  linkEsp_->notifyStep(stepInBar);
+  if (linkEsp_)
+  {
+    linkEsp_->notifyStep(stepInBar);
+  }
 }
 
 int Sequencer::getBPM() const

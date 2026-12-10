@@ -19,8 +19,6 @@ public:
     App();
     ~App();
 
-    // Lance l'application (boucle CLI + audio)
-    // Retourne 0 en cas de succès, 1 en cas d'erreur
     int run();
 
 private:

@@ -3,6 +3,10 @@
 
 #include <string>
 
+// Serial comm
+const std::string DEFAULT_SERIAL_PORT = "/dev/ttyUSB0";
+const int DEFAULT_BAUDRATE = 115200;
+
 // Rythme
 constexpr int BEATS_PER_BAR = 4;
 constexpr int STEPS_PER_BEAT = 4;
