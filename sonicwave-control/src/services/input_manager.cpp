@@ -1,16 +1,18 @@
-/* --- Led.cpp --- */
+/* --- InputManager.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Led.h"
+#include "drivers/input_manager.h"
 
-Led::Led() {
+InputManager::InputManager()
+{
     // Constructor
 }
 
-Led::~Led() {
+InputManager::~InputManager()
+{
     // Destructor
 }

@@ -1,16 +1,18 @@
-/* --- OutputManager.cpp --- */
+/* --- Button.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "OutputManager.h"
+#include "drivers/button.h"
 
-OutputManager::OutputManager() {
+Button::Button()
+{
     // Constructor
 }
 
-OutputManager::~OutputManager() {
+Button::~Button()
+{
     // Destructor
 }

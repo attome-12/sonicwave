@@ -1,16 +1,14 @@
-/* --- InputManager.cpp --- */
+/* --- Actuator.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "InputManager.h"
+#include "drivers/actuator.h"
+#include "drivers/peripheral.h"
 
-InputManager::InputManager() {
-    // Constructor
-}
-
-InputManager::~InputManager() {
+Actuator::~Actuator()
+{
     // Destructor
 }

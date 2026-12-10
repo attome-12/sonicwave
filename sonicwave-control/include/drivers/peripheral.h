@@ -10,10 +10,15 @@ Date: 20/11/2026
 
 class Peripheral {
 public:
-    Peripheral();
+    Peripheral(const char* peripheralName);
     ~Peripheral();
+    void init();
+    const char* getName();
+    bool isReady();
 
-private:
+protected:
+    const char* name;
+    bool ready;
 
 };
 

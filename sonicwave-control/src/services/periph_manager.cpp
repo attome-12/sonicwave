@@ -1,16 +1,18 @@
-/* --- Display.cpp --- */
+/* --- PeriphManager.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Display.h"
+#include "drivers/periph_manager.h"
 
-Display::Display() {
+PeriphManager::PeriphManager()
+{
     // Constructor
 }
 
-Display::~Display() {
+PeriphManager::~PeriphManager()
+{
     // Destructor
 }

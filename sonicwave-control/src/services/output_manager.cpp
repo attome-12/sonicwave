@@ -1,16 +1,18 @@
-/* --- Pot.cpp --- */
+/* --- OutputManager.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Pot.h"
+#include "services/output_manager.h"
 
-Pot::Pot() {
+OutputManager::OutputManager()
+{
     // Constructor
 }
 
-Pot::~Pot() {
+OutputManager::~OutputManager()
+{
     // Destructor
 }
