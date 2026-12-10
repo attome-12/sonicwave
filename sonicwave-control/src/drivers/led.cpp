@@ -5,40 +5,50 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Led.h"
+#include "drivers/led.h"
 
-Led::Led(uint8_t pin) : Actuator("LED"), _pin(pin){
+Led::Led(uint8_t pin) : Actuator("LED"), _pin(pin)
+{
     // Constructor
 }
 
-Led::~Led() {
+Led::~Led()
+{
     // Destructor
 }
 
-void Led::begin() {
+void Led::begin()
+{
     pinMode(_pin, OUTPUT);
     _status = false;
 };
 
-void Led::AllumeLed() {
+void Led::AllumeLed()
+{
     digitalWrite(_pin, HIGH);
     _status = true;
 };
 
-void Led::EteintLed() {
+void Led::EteintLed()
+{
     digitalWrite(_pin, LOW);
     _status = false;
 };
 
-void Led::ToogleLed(){
-    if (_status) {
+void Led::ToogleLed()
+{
+    if (_status)
+    {
         EteintLed();
-    } else {
+    }
+    else
+    {
         AllumeLed();
     }
 };
 
-void Led::ClignoterLed(int d) {
+void Led::ClignoterLed(int d)
+{
     AllumeLed();
     delay(d);
     EteintLed();

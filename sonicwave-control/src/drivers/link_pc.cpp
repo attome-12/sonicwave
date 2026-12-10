@@ -1,15 +1,18 @@
-/* --- Actuator.cpp --- */
+/* --- LinkPC.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Actuator.h"
-#include "Peripheral.h"
+#include "drivers/link_pc.h"
 
+LinkPC::LinkPC()
+{
+    // Constructor
+}
 
-
-Actuator::~Actuator() {
+LinkPC::~LinkPC()
+{
     // Destructor
 }

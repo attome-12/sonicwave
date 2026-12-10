@@ -1,16 +1,18 @@
-/* --- LinkPC.cpp --- */
+/* --- PeriphManager.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "LinkPC.h"
+#include "drivers/periph_manager.h"
 
-LinkPC::LinkPC() {
+PeriphManager::PeriphManager()
+{
     // Constructor
 }
 
-LinkPC::~LinkPC() {
+PeriphManager::~PeriphManager()
+{
     // Destructor
 }

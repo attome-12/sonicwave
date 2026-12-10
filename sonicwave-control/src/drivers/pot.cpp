@@ -1,16 +1,18 @@
-/* --- PeriphManager.cpp --- */
+/* --- Pot.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "PeriphManager.h"
+#include "drivers/pot.h"
 
-PeriphManager::PeriphManager() {
+Pot::Pot()
+{
     // Constructor
 }
 
-PeriphManager::~PeriphManager() {
+Pot::~Pot()
+{
     // Destructor
 }

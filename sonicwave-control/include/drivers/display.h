@@ -9,9 +9,11 @@ Date: 20/11/2026
 #define DISPLAY_H
 #include <Arduino.h>
 #include <rgb_lcd.h>
-#include "Actuator.h"
 
-class Display : public Actuator {
+#include "drivers/actuator.h"
+
+class Display : public Actuator
+{
 public:
     Display();
     ~Display();
@@ -29,7 +31,6 @@ public:
     void toggleInstrument(uint8_t col, uint8_t instrument);
     void AfficherStep(uint8_t col, uint8_t step);
     uint8_t getStep(uint8_t col) const;
-
 
 private:
     rgb_lcd _lcd;

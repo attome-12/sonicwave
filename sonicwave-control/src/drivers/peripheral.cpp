@@ -5,20 +5,22 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Peripheral.h"
+#include "drivers/peripheral.h"
 
-Peripheral::Peripheral(const char* peripheralName)
+Peripheral::Peripheral(const char *peripheralName)
     : name(peripheralName), ready(false) {}
 
-Peripheral::~Peripheral() {
+Peripheral::~Peripheral()
+{
     // Destructor
 }
 
-const char* Peripheral::getName() {
+const char *Peripheral::getName()
+{
     return name;
 }
 
-bool Peripheral::isReady() {
+bool Peripheral::isReady()
+{
     return ready;
 }
-

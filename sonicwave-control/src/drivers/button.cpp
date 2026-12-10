@@ -5,12 +5,14 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Button.h"
+#include "drivers/button.h"
 
-Button::Button() {
+Button::Button()
+{
     // Constructor
 }
 
-Button::~Button() {
+Button::~Button()
+{
     // Destructor
 }

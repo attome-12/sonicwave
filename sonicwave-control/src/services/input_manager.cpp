@@ -1,16 +1,18 @@
-/* --- OutputManager.cpp --- */
+/* --- InputManager.cpp --- */
 
 /* ------------------------------------------
 author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "OutputManager.h"
+#include "drivers/input_manager.h"
 
-OutputManager::OutputManager() {
+InputManager::InputManager()
+{
     // Constructor
 }
 
-OutputManager::~OutputManager() {
+InputManager::~InputManager()
+{
     // Destructor
 }

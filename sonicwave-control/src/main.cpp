@@ -1,10 +1,11 @@
 #include <Arduino.h>
-#include "Led.h"
-#include "Display.h"
+#include "drivers/led.h"
+#include "drivers/display.h"
 
 Display display;
 
-void setup() {
+void setup()
+{
   display.init();
   display.AfficherStep(0, Display::HIHATS);
   delay(1000);
@@ -13,6 +14,6 @@ void setup() {
   display.AfficherStep(2, Display::BASS);
 }
 
-void loop() {
-  
+void loop()
+{
 }

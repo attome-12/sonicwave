@@ -5,12 +5,14 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "Sequencer.h"
+#include "drivers/Sequencer.h"
 
-Sequencer::Sequencer() {
+Sequencer::Sequencer()
+{
     // Constructor
 }
 
-Sequencer::~Sequencer() {
+Sequencer::~Sequencer()
+{
     // Destructor
 }
