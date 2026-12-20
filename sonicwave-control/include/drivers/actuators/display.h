@@ -10,7 +10,7 @@ Date: 20/11/2026
 #include <Arduino.h>
 #include <rgb_lcd.h>
 
-#include "drivers/actuator.h"
+#include "drivers/actuators/actuator.h"
 
 class Display : public Actuator
 {

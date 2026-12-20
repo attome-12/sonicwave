@@ -5,7 +5,7 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "drivers/display.h"
+#include "drivers/actuators/display.h"
 
 Display::Display()
     : Actuator("Display")

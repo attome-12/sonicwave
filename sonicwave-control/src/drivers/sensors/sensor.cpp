@@ -5,7 +5,7 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "drivers/sensor.h"
+#include "drivers/sensors/sensor.h"
 #include "drivers/peripheral.h"
 
 Sensor::Sensor(const char *sensorName, int pinNumber)

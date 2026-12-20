@@ -5,7 +5,7 @@ author: Matt
 date: 20/11/2026
 ------------------------------------------ */
 
-#include "drivers/led.h"
+#include "drivers/actuators/led.h"
 
 Led::Led(uint8_t pin) : Actuator("LED"), _pin(pin)
 {
@@ -23,34 +23,33 @@ void Led::begin()
     _status = false;
 };
 
-void Led::AllumeLed()
+void Led::allumeLed()
 {
     digitalWrite(_pin, HIGH);
     _status = true;
 };
 
-void Led::EteintLed()
+void Led::eteintLed()
 {
     digitalWrite(_pin, LOW);
     _status = false;
 };
 
-void Led::ToogleLed()
+void Led::toggleLed()
 {
     if (_status)
     {
-        EteintLed();
+        eteintLed();
     }
     else
     {
-        AllumeLed();
+        allumeLed();
     }
 };
 
-void Led::ClignoterLed(int d)
+void Led::clignoterLed(int d)
 {
-    AllumeLed();
+    allumeLed();
     delay(d);
-    EteintLed();
-    delay(d);
+    eteintLed();
 };
