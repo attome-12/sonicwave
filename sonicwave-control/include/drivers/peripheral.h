@@ -17,8 +17,8 @@ public:
     bool isReady();
 
 protected:
-    const char* name;
-    bool ready;
+    const char* name_;
+    bool ready_;
 
 };
 

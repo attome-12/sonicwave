@@ -7,49 +7,83 @@ date: 20/11/2026
 
 #include "drivers/actuators/led.h"
 
-Led::Led(uint8_t pin) : Actuator("LED"), _pin(pin)
+void Led::init(uint8_t pin, bool onLevel)
 {
-    // Constructor
-}
-
-Led::~Led()
-{
-    // Destructor
-}
-
-void Led::begin()
-{
-    pinMode(_pin, OUTPUT);
-    _status = false;
+    onLevel_ = onLevel;
+    pin_ = pin;
+    pinMode(pin, OUTPUT);
+    off();
 };
 
-void Led::allumeLed()
+void Led::on()
 {
-    digitalWrite(_pin, HIGH);
-    _status = true;
+    digitalWrite(pin_, onLevel_);
+    status_ = true;
 };
 
-void Led::eteintLed()
+void Led::off()
 {
-    digitalWrite(_pin, LOW);
-    _status = false;
+    digitalWrite(pin_, !onLevel_);
+    status_ = false;
 };
 
-void Led::toggleLed()
+void Led::toggle()
 {
-    if (_status)
+    if (status_)
     {
-        eteintLed();
+        on();
     }
     else
     {
-        allumeLed();
+        off();
     }
 };
 
-void Led::clignoterLed(int d)
+void Led::blink(int d)
 {
-    allumeLed();
+    on();
     delay(d);
-    eteintLed();
+    off();
+    delay(d);
+};
+
+void Led::test()
+{
+// OK in morse code : _ _ _ | _ . _
+
+    int dot = 100;
+    int dash = 300;
+    
+    // OK in morse code
+    on();
+    delay(dash);
+    off();
+    delay(dot);
+
+    on();
+    delay(dash);
+    off();
+    delay(dot);
+
+    on();
+    delay(dash);
+    off();
+
+
+    delay(dash);
+
+
+    on();
+    delay(dash);
+    off();
+    delay(dot);
+
+    on();
+    delay(dot);
+    off();
+    delay(dot);
+
+    on();
+    delay(dash);
+    off();
 };

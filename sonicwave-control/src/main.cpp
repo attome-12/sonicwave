@@ -6,19 +6,22 @@ Date: 20/11/2026
 ------------------------------------------ */
 
 #include "app/app.h"
+#include "core/config.h"
 
 App app;
 
 void setup()
 {
+    delay(Config::STARTUP_DELAY_MS);
+    
     if (!app.init()) {
         // Erreur d'initialisation - clignotement rapide LED_BUILTIN
-        pinMode(LED_BUILTIN, OUTPUT);
+        pinMode(Config::PIN_STATUS_LED, OUTPUT);
         while (true) {
-            digitalWrite(LED_BUILTIN, LOW);
-            delay(100);
-            digitalWrite(LED_BUILTIN, HIGH);
-            delay(100);
+            digitalWrite(Config::PIN_STATUS_LED, Config::STATUS_LED_ON_LEVEL);
+            delay(Config::ERROR_BLINK_MS);
+            digitalWrite(Config::PIN_STATUS_LED, !Config::STATUS_LED_ON_LEVEL);
+            delay(Config::ERROR_BLINK_MS);
         }
     }
 }

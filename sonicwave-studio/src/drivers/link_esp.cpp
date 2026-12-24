@@ -15,6 +15,7 @@ date: 06/12/2026
 LinkESP::LinkESP()
 {
     connected_.store(false, std::memory_order_release);
+    synced_.store(false, std::memory_order_release);
     pendingStep_.store(-1, std::memory_order_release);
 }
 
@@ -23,7 +24,7 @@ LinkESP::~LinkESP()
     shutdown();
 }
 
-bool LinkESP::init()
+bool LinkESP::begin()
 {
     if (connected_.load(std::memory_order_acquire))
     {
@@ -43,13 +44,10 @@ bool LinkESP::init()
             connected_.store(true, std::memory_order_release);
             rxBuffer_.clear();
             pendingStep_.store(-1, std::memory_order_release);
+
             std::cout << "[LinkESP] Connected to " << portPath_.c_str() << " @ " << baudrate_ << " baud" << std::endl;
 
-            // SYNC initial des patterns
-            syncDrumPattern();
-            syncSynthPattern();
-
-            std::cout << "[LinkESP] Initial sync commands sent" << std::endl;
+            waitForSync();
 
             return true;
         }
@@ -78,6 +76,27 @@ void LinkESP::shutdown()
         connected_.store(false, std::memory_order_release);
         std::cout << "[LinkESP] Disconnected" << std::endl;
     }
+}
+
+bool LinkESP::waitForSync(uint32_t timeout)
+{
+    if (!connected_.load(std::memory_order_acquire))
+    {
+        std::cout << "[LinkESP] Warning: not connected, cannot wait for sync" << std::endl;
+        return false;
+    }
+
+    serial_.write("SYN\n");
+
+    auto start = std::chrono::steady_clock::now();
+    while (
+        synced_.load(std::memory_order_acquire) == false &&
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count() < timeout)
+    {
+        poll(); // Vérifie les messages du périphérique ESP
+    }
+
+    return synced_.load(std::memory_order_acquire); // Timeout
 }
 
 void LinkESP::notifyStep(int stepInBar)
@@ -135,8 +154,7 @@ void LinkESP::poll()
         }
     }
 
-    // 2. Envoyer les commandes en attente (TX)
-    // Priorité: STEP (temps-réel) > DRUM > SYNTH
+    // 2. Envoyer le BPM en real time (TX)
 
     // STEP - exchange atomique pour récupérer et reset en une opération
     int step = pendingStep_.exchange(-1, std::memory_order_acq_rel);
@@ -146,6 +164,7 @@ void LinkESP::poll()
         {
             std::string txData = "STEP " + std::to_string(step) + "\n";
             serial_.write(txData);
+            std::cout << "[LinkESP] Sent STEP " << step << std::endl;
         }
         catch (const std::exception &e)
         {
@@ -189,16 +208,17 @@ void LinkESP::processRxBuffer()
             line.pop_back(); // Gérer \r\n
         }
 
-        // Log pour debug
-        if (!line.empty())
+        if (line == "SYNACK")
+        {
+            std::cout << "[LinkESP] SYN acknowledged by ESP" << std::endl;
+            serial_.write("ACK\n");
+
+            synced_.store(true, std::memory_order_release);
+        }
+        else
         {
             std::cout << "[LinkESP] RX: " << line.c_str() << std::endl;
         }
-
-        // TODO: Parser protocole (ACK, STATUS, ERR)
-        // Exemple:
-        // if (line.rfind("ACK ", 0) == 0) { ... }
-        // if (line.rfind("STATUS ", 0) == 0) { ... }
     }
 }
 
@@ -215,5 +235,5 @@ void LinkESP::tryReconnect()
     lastAttempt = now;
 
     std::cout << "[LinkESP] Attempting reconnect to " << portPath_.c_str() << "..." << std::endl;
-    (void) init();
+    (void)begin();
 }

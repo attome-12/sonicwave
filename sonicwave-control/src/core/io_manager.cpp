@@ -8,7 +8,7 @@ Date: 20/11/2026
 #include "core/io_manager.h"
 
 IOManager::IOManager(const char *managerName)
-    : Peripheral(managerName), _initialized(false)
+    : Peripheral(managerName), initialized_(false)
 {
 }
 
@@ -19,5 +19,5 @@ IOManager::~IOManager()
 
 bool IOManager::isInitialized() const
 {
-    return _initialized;
+    return initialized_;
 }

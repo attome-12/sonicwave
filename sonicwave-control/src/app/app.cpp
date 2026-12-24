@@ -5,14 +5,15 @@ Author: Matt
 Date: 20/11/2026
 ------------------------------------------ */
 
-#include "app.h"
+#include "app/app.h"
+#include "core/config.h"
 
 App::App()
-    : _linkPC(),
-      _outputManager(),
-      _inputManager(),
-      _running(false)
 {
+    running_ = false;
+    linkPC_ = LinkPC();
+    outputManager_ = OutputManager();
+    // inputManager_ = InputManager();
 }
 
 App::~App()
@@ -22,69 +23,61 @@ App::~App()
 
 bool App::init()
 {
-    // Initialiser LinkPC
-    if (!_linkPC.begin())
-    {
-        return false;
-    }
-
-    // Attendre la synchronisation avec le PC
-    if (!_linkPC.waitForSync())
-    {
-        return false;
-    }
-
     // Initialiser OutputManager
-    if (!_outputManager.begin())
+    if (!outputManager_.begin())
+    {
+        return false;
+    }
+
+    // Initialiser LinkPC
+    if (!linkPC_.begin(outputManager_))
     {
         return false;
     }
 
     // // Initialiser InputManager
-    // if (!_inputManager.begin())
+    // if (!inputManager_.begin())
     // {
     //     return false;
     // }
 
     // // Configurer les callbacks InputManager -> LinkPC pour envoyer les événements au PC
-    // _inputManager.onButtonChange([this](uint8_t index, bool pressed)
+    // inputManager_.onButtonChange([this](uint8_t index, bool pressed)
     //                              {
     //     String msg = "BTN:" + String(index) + ":" + (pressed ? "1" : "0");
-    //     _linkPC.send(msg); });
+    //     linkPC_.send(msg); });
 
-    // _inputManager.onPotChange([this](uint8_t index, int value)
+    // inputManager_.onPotChange([this](uint8_t index, int value)
     //                           {
     //     String msg = "POT:" + String(index) + ":" + String(value);
-    //     _linkPC.send(msg); });
+    //     linkPC_.send(msg); });
 
     // Exemple: ajouter quelques périphériques (à adapter selon le hardware)
-    // _outputManager.addLed(LED_BUILTIN);
-    // _inputManager.addButton("BTN1", D1);
-    // _inputManager.addPot("POT1", A0);
+    // outputManager_.addLed(LED_BUILTIN);
+    // inputManager_.addButton("BTN1", D1);
+    // inputManager_.addPot("POT1", A0);
 
-    _running = true;
+    running_ = true;
     return true;
 }
 
 void App::run()
 {
-    if (!_running)
+    if (!running_)
         return;
 
     // Boucle principale non-bloquante
-    _linkPC.update();
-    // _outputManager.update();
-    _inputManager.update();
+    linkPC_.update();
 
     // Petit délai pour ne pas saturer le CPU
-    delay(1);
+    delay(Config::LOOP_DELAY_MS);
 }
 
 void App::stop()
 {
-    _running = false;
+    running_ = false;
 
-    _linkPC.stop();
-    _outputManager.stop();
-    _inputManager.stop();
+    linkPC_.stop();
+    outputManager_.stop();
+    // inputManager_.stop();
 }

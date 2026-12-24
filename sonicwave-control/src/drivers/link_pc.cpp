@@ -8,14 +8,9 @@ Date: 20/11/2026
 #include "drivers/link_pc.h"
 
 LinkPC::LinkPC()
-    : Peripheral("LinkPC"),
-      _baud(DEFAULT_BAUD),
-      _messageCallback(nullptr),
-      _callbackContext(nullptr),
-      _synced(false),
-      _lastActivity(0),
-      _rxBuffer("")
 {
+    baud_ = Config::DEFAULT_BAUD;
+    synced_ = false;
 }
 
 LinkPC::~LinkPC()
@@ -23,47 +18,69 @@ LinkPC::~LinkPC()
     stop();
 }
 
-bool LinkPC::begin(uint32_t baud, OutputManager outputMgr)
+bool LinkPC::begin(const OutputManager &outputManager, uint32_t baud)
 {
-    _baud = baud;
-    _outputMgr = outputMgr;
-    Serial.begin(_baud);
+    baud_ = baud;
+    outputManager_ = outputManager;
+    Serial.begin(baud_);
 
     // Attendre que le port série soit prêt (timeout 2s)
     uint32_t start = millis();
-    while (!Serial && (millis() - start < 2000)) {
+    while (!Serial && (millis() - start < Config::SERIAL_READY_TIMEOUT_MS))
+    {
         delay(10);
     }
 
-    return true;
+    return waitForSync();
 }
 
 void LinkPC::update()
 {
     // Lire les données série disponibles
-    while (Serial.available() > 0) {
-        char c = Serial.read();
+    if (Serial.available() > 0)
+    {
+        // Lit la chaîne de caractères jusqu'à un retour à la ligne
+        String receivedString = Serial.readStringUntil('\n');
+        receivedString.trim(); // Nettoie les espaces/retours chariot
 
-        // TODO : GIVE MESSAGE TO OUTPUTMGR
+        if (receivedString.length() == 0)
+            return;
+
+        if (receivedString == "SYN")
+        {
+            Serial.println("SYNACK");
+            outputManager_.handleMessage(receivedString);
+        }
+        else if (receivedString == "ACK")
+        {
+            synced_ = true;
+            outputManager_.handleMessage(receivedString);
+        }
+        else
+        {
+            outputManager_.handleMessage(receivedString);
+        }
     }
 }
 
 void LinkPC::stop()
 {
-    _synced = false;
+    synced_ = false;
 }
 
-bool LinkPC::send(const String& message)
+bool LinkPC::send(const String &message)
 {
-    if (!_synced) return false;
+    if (!synced_)
+        return false;
 
     Serial.println(message);
     return true;
 }
 
-bool LinkPC::send(const char* message)
+bool LinkPC::send(const char *message)
 {
-    if (!_synced) return false;
+    if (!synced_)
+        return false;
 
     Serial.println(message);
     return true;
@@ -72,16 +89,20 @@ bool LinkPC::send(const char* message)
 bool LinkPC::waitForSync(uint32_t timeout)
 {
     uint32_t start = millis();
-    while (!_synced && (millis() - start < timeout)) {
-
-        // TODO : INIT HANDSHAKES
-
+    while (!synced_ && (millis() - start < timeout))
+    {
+        update();
         delay(10);
     }
-    return _synced;
+    return synced_;
 }
 
-bool LinkPC::isSynced() const
+bool LinkPC::isLinked() const
 {
-    return _synced;
+    return synced_;
+}
+
+void LinkPC::setSync(bool linked)
+{
+    synced_ = linked;
 }

@@ -7,16 +7,17 @@ Date: 20/11/2026
 
 #include "drivers/sensors/button.h"
 
-Button::Button(const char* name, int pinNumber)
+Button::Button(const char *name, int pinNumber, uint32_t debounceMs)
     : Sensor(name, pinNumber),
-      _currentState(false),
-      _lastState(false),
-      _lastChangeTime(0)
+      currentState_(false),
+      lastState_(false),
+      lastChangeTime_(0),
+      debounceMs_(debounceMs)
 {
-    pinMode(pin, INPUT_PULLUP);
+    pinMode(pin_, INPUT_PULLUP);
     // Lecture initiale
-    _currentState = (digitalRead(pin) == LOW); // LOW = appuyé avec PULLUP
-    _lastState = _currentState;
+    currentState_ = (digitalRead(pin_) == LOW); // LOW = appuyé avec PULLUP
+    lastState_ = currentState_;
 }
 
 Button::~Button()
@@ -26,39 +27,42 @@ Button::~Button()
 bool Button::read()
 {
     // Lecture directe sans debounce
-    return (digitalRead(pin) == LOW);
+    return (digitalRead(pin_) == LOW);
 }
 
 bool Button::isPressed() const
 {
-    return _currentState;
+    return currentState_;
 }
 
 bool Button::wasPressed() const
 {
-    return _currentState && !_lastState;
+    return currentState_ && !lastState_;
 }
 
 bool Button::wasReleased() const
 {
-    return !_currentState && _lastState;
+    return !currentState_ && lastState_;
 }
 
 void Button::update()
 {
-    bool reading = (digitalRead(pin) == LOW);
+    bool reading = (digitalRead(pin_) == LOW);
     uint32_t now = millis();
 
     // Debounce
-    if (reading != _lastState) {
-        _lastChangeTime = now;
+    if (reading != lastState_)
+    {
+        lastChangeTime_ = now;
     }
 
-    if ((now - _lastChangeTime) > DEBOUNCE_MS) {
-        if (reading != _currentState) {
-            _currentState = reading;
+    if ((now - lastChangeTime_) > debounceMs_)
+    {
+        if (reading != currentState_)
+        {
+            currentState_ = reading;
         }
     }
 
-    _lastState = reading;
+    lastState_ = reading;
 }

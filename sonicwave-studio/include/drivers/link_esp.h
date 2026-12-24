@@ -26,7 +26,7 @@ public:
 
     // Initialise et ouvre le port série
     // Retourne true si succès, false sinon
-    bool init();
+    bool begin();
 
     // Ferme le port série
     void shutdown();
@@ -41,12 +41,14 @@ public:
 
     // Appelé depuis le thread principal (non real-time)
     void syncDrumPattern();  // TODO: DrumPattern&
-    void syncSynthPattern();  // TODO: SynthPattern params
+    void syncSynthPattern(); // TODO: SynthPattern params
 
     // État de connexion
     bool isConnected() const { return connected_.load(std::memory_order_acquire); }
 
 private:
+    bool waitForSync(uint32_t timeout = 10000);
+
     // Tente une reconnexion si déconnecté
     void tryReconnect();
 
@@ -55,12 +57,13 @@ private:
 
     serial_cpp::Serial serial_;
     std::atomic<bool> connected_;
+    std::atomic<bool> synced_;
     std::string portPath_ = DEFAULT_SERIAL_PORT;
     int baudrate_ = DEFAULT_BAUDRATE;
 
     // 3 flags atomiques pour les 3 commandes (pas de queue nécessaire)
     // Dernière valeur gagne - pas de perte d'ordre pour step (atomic exchange)
-    std::atomic<int> pendingStep_;            // -1 = rien, 0-15 = step à envoyer
+    std::atomic<int> pendingStep_; // -1 = rien, 0-15 = step à envoyer
 
     // Buffer réception pour lignes partielles
     std::string rxBuffer_;

@@ -8,7 +8,7 @@ date: 20/11/2026
 #include "drivers/peripheral.h"
 
 Peripheral::Peripheral(const char *peripheralName)
-    : name(peripheralName), ready(false) {}
+    : name_(peripheralName), ready_(false) {}
 
 Peripheral::~Peripheral()
 {
@@ -17,10 +17,10 @@ Peripheral::~Peripheral()
 
 const char *Peripheral::getName()
 {
-    return name;
+    return name_;
 }
 
 bool Peripheral::isReady()
 {
-    return ready;
+    return ready_;
 }

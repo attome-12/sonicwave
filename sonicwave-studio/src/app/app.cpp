@@ -36,32 +36,31 @@ App::~App()
 int App::run()
 {
     std::cout << "[STUDIO] Démarrage de l'application ..." << std::endl;
-    std::cout << "[STUDIO] Connexion au périphérique ESP ..." << std::endl;
-
+    
     // Connexion au périphérique ESP
-    if (!linkEsp_.init())
+    std::cout << "[STUDIO] Connexion au périphérique ESP ..." << std::endl;
+    if (!linkEsp_.begin())
     {
         std::cout << "[STUDIO] Impossible de se connecter au périphérique ESP" << std::endl;
         return 1;
     }
-
     std::cout << "[STUDIO] Connexion au périphérique ESP réussie" << std::endl;
-    std::cout << "[STUDIO] Démarrage du moteur audio ..." << std::endl;
-
+    
     // Initialisation du moteur audio avec les références aux singletons
+    std::cout << "[STUDIO] Démarrage du moteur audio ..." << std::endl;
     if (!audioEngine_.start())
     {
         std::cout << "[STUDIO] Impossible de démarrer le moteur audio" << std::endl;
         return 1;
     }
-
     std::cout << "[STUDIO] Moteur audio démarré." << std::endl;
+    
     std::cout << "[STUDIO] Application démarrée. Appuyez sur Ctrl+C pour quitter." << std::endl;
 
     // logger_ = std::thread(&loggerLoop, this);
 
     while (true)
-    { 
+    {
         linkEsp_.poll(); // Vérifie les messages du périphérique ESP
     }
 

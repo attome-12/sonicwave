@@ -16,14 +16,10 @@ public:
     IOManager(const char *managerName);
     virtual ~IOManager();
 
-    virtual bool begin() = 0;
-    virtual void update() = 0;
-    virtual void stop() = 0;
-
     bool isInitialized() const;
 
 protected:
-    bool _initialized;
+    bool initialized_;
 };
 
 #endif // IO_MANAGER_H

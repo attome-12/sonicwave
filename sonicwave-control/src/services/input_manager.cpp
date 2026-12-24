@@ -1,133 +1,118 @@
-/* --- InputManager.cpp --- */
+// /* --- InputManager.cpp --- */
 
-/* ------------------------------------------
-Author: Matt
-Date: 20/11/2026
------------------------------------------- */
+// /* ------------------------------------------
+// Author: Matt
+// Date: 20/11/2026
+// ------------------------------------------ */
 
-#include "services/input_manager.h"
+// #include "services/input_manager.h"
 
-InputManager::InputManager()
-    : IOManager("InputManager"),
-      _buttonCount(0),
-      _potCount(0),
-      _buttonCallback(nullptr),
-      _potCallback(nullptr),
-      _buttonContext(nullptr),
-      _potContext(nullptr)
-{
-    for (uint8_t i = 0; i < 8; i++) {
-        _buttons[i] = nullptr;
-        _pots[i] = nullptr;
-    }
-}
+// InputManager::~InputManager()
+// {
+//     stop();
+// }
 
-InputManager::~InputManager()
-{
-    stop();
-}
+// bool InputManager::begin()
+// {
+//     // Initialiser les boutons (pinMode INPUT_PULLUP)
+//     for (uint8_t i = 0; i < buttonCount_; i++) {
+//         if (buttons_[i]) {
+//             // Le constructeur Button configure déjà la pin
+//         }
+//     }
 
-bool InputManager::begin()
-{
-    // Initialiser les boutons (pinMode INPUT_PULLUP)
-    for (uint8_t i = 0; i < _buttonCount; i++) {
-        if (_buttons[i]) {
-            // Le constructeur Button configure déjà la pin
-        }
-    }
+//     // Initialiser les potentiomètres (pinMode INPUT)
+//     for (uint8_t i = 0; i < potCount_; i++) {
+//         if (pots_[i]) {
+//             // Le constructeur Pot configure déjà la pin
+//         }
+//     }
 
-    // Initialiser les potentiomètres (pinMode INPUT)
-    for (uint8_t i = 0; i < _potCount; i++) {
-        if (_pots[i]) {
-            // Le constructeur Pot configure déjà la pin
-        }
-    }
+//     initialized_ = true;
+//     return true;
+// }
 
-    _initialized = true;
-    return true;
-}
+// void InputManager::update()
+// {
+//     if (!initialized_) return;
 
-void InputManager::update()
-{
-    if (!_initialized) return;
+//     // Mise à jour boutons (debounce + détection fronts)
+//     for (uint8_t i = 0; i < buttonCount_; i++) {
+//         if (buttons_[i]) {
+//             buttons_[i]->update();
 
-    // Mise à jour boutons (debounce + détection fronts)
-    for (uint8_t i = 0; i < _buttonCount; i++) {
-        if (_buttons[i]) {
-            _buttons[i]->update();
+//             // Détecter front montant (appui)
+//             if (buttons_[i]->wasPressed() && buttonCallback_) {
+//                 buttonCallback_(i, true, buttonContext_);
+//             }
+//             // Détecter front descendant (relâché)
+//             if (buttons_[i]->wasReleased() && buttonCallback_) {
+//                 buttonCallback_(i, false, buttonContext_);
+//             }
+//         }
+//     }
 
-            // Détecter front montant (appui)
-            if (_buttons[i]->wasPressed() && _buttonCallback) {
-                _buttonCallback(i, true, _buttonContext);
-            }
-            // Détecter front descendant (relâché)
-            if (_buttons[i]->wasReleased() && _buttonCallback) {
-                _buttonCallback(i, false, _buttonContext);
-            }
-        }
-    }
+//     // Mise à jour potentiomètres (détection changement)
+//     for (uint8_t i = 0; i < potCount_; i++) {
+//         if (pots_[i]) {
+//             pots_[i]->update();
 
-    // Mise à jour potentiomètres (détection changement)
-    for (uint8_t i = 0; i < _potCount; i++) {
-        if (_pots[i]) {
-            _pots[i]->update();
+//             if (pots_[i]->hasChanged() && potCallback_) {
+//                 potCallback_(i, pots_[i]->getValue(), potContext_);
+//             }
+//         }
+//     }
+// }
 
-            if (_pots[i]->hasChanged() && _potCallback) {
-                _potCallback(i, _pots[i]->getValue(), _potContext);
-            }
-        }
-    }
-}
+// void InputManager::stop()
+// {
+//     buttonCallback_ = nullptr;
+//     potCallback_ = nullptr;
+//     buttonContext_ = nullptr;
+//     potContext_ = nullptr;
+//     initialized_ = false;
+// }
 
-void InputManager::stop()
-{
-    _buttonCallback = nullptr;
-    _potCallback = nullptr;
-    _buttonContext = nullptr;
-    _potContext = nullptr;
-    _initialized = false;
-}
+// Button& InputManager::button(uint8_t index)
+// {
+//     static Button dummyButton("dummy", -1);
+//     if (index < buttonCount_ && buttons_[index]) {
+//         return *buttons_[index];
+//     }
+//     return dummyButton;
+// }
 
-Button& InputManager::button(uint8_t index)
-{
-    static Button dummyButton("dummy", -1);
-    if (index < _buttonCount && _buttons[index]) {
-        return *_buttons[index];
-    }
-    return dummyButton;
-}
+// Pot& InputManager::pot(uint8_t index)
+// {
+//     static Pot dummyPot("dummy", -1);
+//     if (index < potCount_ && pots_[index]) {
+//         return *pots_[index];
+//     }
+//     return dummyPot;
+// }
 
-Pot& InputManager::pot(uint8_t index)
-{
-    static Pot dummyPot("dummy", -1);
-    if (index < _potCount && _pots[index]) {
-        return *_pots[index];
-    }
-    return dummyPot;
-}
+// void InputManager::addButton(const char* name, int pin)
+// {
+//     if (buttonCount_ < 8) {
+//         buttons_[buttonCount_] = new Button(name, pin);
+//         buttonCount_++;
+//     }
+// }
 
-void InputManager::addButton(const char* name, int pin)
-{
-    if (_buttonCount < 8) {
-        _buttons[_buttonCount] = new Button(name, pin);
-        _buttonCount++;
-    }
-}
+// void InputManager::addPot(const char* name, int pin)
+// {
+//     if (potCount_ < 8) {
+//         pots_[potCount_] = new Pot(name, pin);
+//         potCount_++;
+//     }
+// }
 
-void InputManager::addPot(const char* name, int pin)
-{
-    if (_potCount < 8) {
-        _pots[_potCount] = new Pot(name, pin);
-        _potCount++;
-    }
-}
+// void InputManager::onButtonChange(ButtonCallback cb)
+// {
+//     buttonCallback_ = cb;
+// }
 
-void InputManager::onButtonChange(ButtonCallback cb)
-{
-    _buttonCallback = cb;
-}
-
-void InputManager::onPotChange(PotCallback cb)
-{
-    _potCallback = cb;
-}
+// void InputManager::onPotChange(PotCallback cb)
+// {
+//     potCallback_ = cb;
+// }

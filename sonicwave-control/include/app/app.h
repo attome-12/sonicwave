@@ -10,7 +10,7 @@ Date: 20/11/2026
 
 #include "drivers/link_pc.h"
 #include "services/output_manager.h"
-#include "services/input_manager.h"
+// #include "services/input_manager.h"
 
 class App
 {
@@ -23,10 +23,10 @@ public:
     void stop();
 
 private:
-    LinkPC _linkPC;
-    OutputManager _outMgr;
-    InputManager _inMgr;
-    bool _running;
+    LinkPC linkPC_;
+    OutputManager outputManager_;
+    // InputManager inputManager_;
+    bool running_;
 };
 
 #endif // APP_H

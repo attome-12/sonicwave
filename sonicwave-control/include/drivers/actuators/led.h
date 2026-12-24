@@ -10,20 +10,27 @@ Date: 20/11/2026
 #include <Arduino.h>
 #include "drivers/actuators/actuator.h"
 
-class Led : public Actuator
+class Led
 {
 public:
-    Led(uint8_t pin);
-    ~Led();
-    void begin();
-    void allumeLed();
-    void eteintLed();
-    void toggleLed();
-    void clignoterLed(int del);
+    Led() = default;
+    ~Led() = default;
+
+    void init(uint8_t pin, bool inv);
+    void on();
+    void off();
+    void toggle();
+    void blink(int del);
+    void test();
 
 private:
-    uint8_t _pin;
-    bool _status;
+    uint8_t pin_;
+    bool status_;
+
+    // LED behavior
+    // false    : ON at 1
+    // true     : ON at 0
+    uint8_t onLevel_;
 };
 
 #endif // LED_H

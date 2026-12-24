@@ -66,14 +66,14 @@ bool AudioEngine::start()
 {
   // Stop any already-running device to ensure a clean start
   stop();
-  std::cout << "1\n";
+
   ma_device_config config = ma_device_config_init(ma_device_type_playback);
   config.playback.format = ma_format_f32;
   config.playback.channels = 2;
   config.sampleRate = DEFAULT_SAMPLE_RATE;
   config.dataCallback = &AudioEngine::dataCallback;
   config.pUserData = this;
-  std::cout << "2\n";
+
   if (ma_device_init(NULL, &config, &device_) != MA_SUCCESS)
   {
     std::cout << " [AUDIO] Impossible d'initialiser le périphérique audio" << std::endl;
@@ -81,14 +81,14 @@ bool AudioEngine::start()
   }
   deviceReady_ = true;
   sampleRate_ = static_cast<double>(device_.sampleRate);
-  std::cout << "3\n";
+
   if (ma_device_start(&device_) != MA_SUCCESS)
   {
     std::cout << " [AUDIO] Impossible de démarrer le périphérique audio" << std::endl;
     stop();
     return false;
   }
-  std::cout << "4\n";
+
   running_ = true;
 
   return true;

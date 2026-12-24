@@ -20,7 +20,8 @@ constexpr double DEFAULT_BPM = 120.0;
 constexpr int MAX_VOICE_COUNT = 16;
 
 // Fichiers de samples (chemin relatif à la racine du projet)
-const std::string DRUM_KIT_PATH = "assets/drum_kits/matt/";
+const std::string DRUM_KIT_PATH = "/home/matt/Bureau/INSA/BE_POO/sonicwave-studio/assets/drum_kits/";
+const std::string DRUM_KIT_NAME = "tsuna";
 const std::string KICK_FILE = "kick.wav";
 const std::string SNARE_FILE = "snare.wav";
 const std::string HIHAT_FILE = "hihat.wav";

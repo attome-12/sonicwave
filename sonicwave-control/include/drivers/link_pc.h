@@ -14,36 +14,30 @@ Date: 20/11/2026
 #include "services/output_manager.h"
 #include "drivers/peripheral.h"
 
-class LinkPC : public Peripheral
+class LinkPC
 {
 public:
     LinkPC();
     ~LinkPC();
 
-    bool begin(uint32_t baud = DEFAULT_BAUD, OutputManager outputMgr);
+    bool begin(const OutputManager &outputManager, uint32_t baud = Config::DEFAULT_BAUD);
     void update();
     void stop();
-
-    // Callbacks pour messages reçus (avec contexte pour supporter lambdas)
-    using MessageCallback = void (*)(const String &, void *context);
-    void onMessage(MessageCallback cb, void *context = nullptr);
 
     // Envoi
     bool send(const String &message);
     bool send(const char *message);
 
     // Protocole sync
-    bool waitForSync(uint32_t timeout = 5000);
-    bool isSynced() const;
+    bool waitForSync(uint32_t timeout = Config::SYNC_TIMEOUT_MS);
+
+    bool isLinked() const;
+    void setSync(bool synced);
 
 private:
-    OutputManager _outputMgr;
-    uint32_t _baud;
-    MessageCallback _messageCallback;
-    void *_callbackContext;
-    bool _synced;
-    uint32_t _lastActivity;
-    String _rxBuffer;
+    OutputManager outputManager_;
+    uint32_t baud_;
+    bool synced_;
 };
 
 #endif // LINKPC_H

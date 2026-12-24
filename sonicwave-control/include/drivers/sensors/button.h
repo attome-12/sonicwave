@@ -14,20 +14,20 @@ Date: 20/11/2026
 class Button : public Sensor
 {
 public:
-    Button(const char* name, int pinNumber);
+    Button(const char *name, int pinNumber, uint32_t debounceMs = 50);
     ~Button();
 
-    bool read();        // Lit l'état (true = appuyé)
+    bool read();              // Lit l'état (true = appuyé)
     bool isPressed() const;
     bool wasPressed() const;  // Front montant
     bool wasReleased() const; // Front descendant
-    void update();      // Met à jour l'état interne (debounce)
+    void update();            // Met à jour l'état interne (debounce)
 
 private:
-    bool _currentState;
-    bool _lastState;
-    uint32_t _lastChangeTime;
-    static const uint32_t DEBOUNCE_MS = 50;
+    bool currentState_;
+    bool lastState_;
+    uint32_t lastChangeTime_;
+    uint32_t debounceMs_;
 };
 
 #endif // BUTTON_H

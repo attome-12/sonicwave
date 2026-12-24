@@ -17,8 +17,8 @@ public:
     int getValue();
 
 protected:
-    int value;
-    int pin;
+    int value_;
+    int pin_;
 };
 
 #endif // SENSOR_H

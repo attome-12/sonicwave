@@ -8,129 +8,123 @@ date: 20/11/2026
 #include "drivers/actuators/display.h"
 
 Display::Display()
-    : Actuator("Display")
+    : Actuator("Display"), cols_(16), rows_(2)
 {
-    // Constructor
 }
 
 Display::~Display()
 {
-    // Destructor
+    off();
 }
 
-void Display::CreerCaractere()
+void Display::init(uint8_t cols, uint8_t rows)
 {
-    // Cas 1 : rien
-    uint8_t vide[8] = {
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000};
+    cols_ = cols;
+    rows_ = rows;
+    lcd_.begin(cols_, rows_);
 
-    // Cas 2 : hi-hats
-    uint8_t hihat[8] = {
-        0b11111,
-        0b11111,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000};
+    lcd_.setRGB(255, 0, 0);
 
-    // Cas 3 : snare
-    uint8_t snare[8] = {
-        0b00000,
-        0b00000,
-        0b00000,
-        0b11111,
-        0b11111,
-        0b00000,
-        0b00000,
-        0b00000};
+    createDrumGlyphs();
+    loadDrumGlyphs();
 
-    // Cas 4 : Basses
-    uint8_t bass[8] = {
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b00000,
-        0b11111,
-        0b11111};
+    clear();
+    ready_ = true;
+}
 
-    uint8_t snarebass[8];
-    uint8_t hihatbass[8];
-    uint8_t hihatsnare[8];
-    uint8_t tous[8];
+void Display::clear()
+{
+    lcd_.clear();
+}
 
-    for (uint8_t i = 0; i < 8; i++)
+void Display::off()
+{
+    if (!ready_)
+        return;
+
+    lcd_.clear();
+}
+
+void Display::drawDrumStep(uint8_t col, uint8_t mask, uint8_t row)
+{
+    if (!ready_ || col >= cols_ || row >= rows_ || mask > 0x0F)
+        return;
+
+    if (mask & 0b1000)
     {
-        snarebass[i] = snare[i] | bass[i];       // Cas 5 : snare + bass
-        hihatbass[i] = hihat[i] | bass[i];       // Cas 6 : hihat + bass
-        hihatsnare[i] = hihat[i] | snare[i];     // Cas 7 : hihat + snare
-        tous[i] = hihat[i] | snare[i] | bass[i]; // Cas 8 : tous
+        lcd_.createChar(0, glyphs_[mask]);
+        lcd_.setCursor(col, row);
+        lcd_.write(0);
     }
-
-    // Enregistrement : le numéro = la combinaison
-    _lcd.createChar(0, vide);       // 000
-    _lcd.createChar(1, bass);       // 001
-    _lcd.createChar(2, snare);      // 010
-    _lcd.createChar(3, snarebass);  // 011
-    _lcd.createChar(4, hihat);      // 100
-    _lcd.createChar(5, hihatbass);  // 101
-    _lcd.createChar(6, hihatsnare); // 110
-    _lcd.createChar(7, tous);       // 111
-}
-
-void Display::addInstrument(uint8_t col, uint8_t instrument)
-{
-    if (col >= COL)
-        return;
-    AfficherStep(col, _steps[col] | instrument); // OU : ajoute le bit
-}
-
-void Display::removeInstrument(uint8_t col, uint8_t instrument)
-{
-    if (col >= COL)
-        return;
-    AfficherStep(col, _steps[col] & ~instrument); // ET NON : retire le bit
-}
-
-void Display::toggleInstrument(uint8_t col, uint8_t instrument)
-{
-    if (col >= COL)
-        return;
-    AfficherStep(col, _steps[col] ^ instrument); // OU exclusif : inverse le bit
-}
-
-void Display::AfficherStep(uint8_t col, uint8_t instrument)
-{
-    if (col >= COL)
-        return;
-    _lcd.setCursor(col, 0);
-    _lcd.write(instrument);
-}
-
-uint8_t Display::getStep(uint8_t col) const
-{
-    if (col >= COL)
-        return 0;
-    return _steps[col];
-}
-
-void Display::init()
-{
-    _lcd.begin(COL, ROW);
-    CreerCaractere(); // Crée les caractères personnalisés pour les instruments
-    _lcd.clear();
-    for (uint8_t col = 0; col < COL; col++)
+    else if (mask & 0b0111)
     {
-        Display::AfficherStep(col, 0); // Initialise toutes les étapes à 0 (aucun instrument)
+        lcd_.setCursor(col, row);
+        lcd_.write(mask);
     }
-};
+    else
+    {
+        lcd_.setCursor(col, row);
+        lcd_.write(' ');
+    }
+}
+
+void Display::drawDrumPattern(const uint8_t *pattern, uint8_t length, uint8_t row)
+{
+    if (!ready_ || pattern == nullptr || row >= rows_)
+        return;
+
+    uint8_t count = (length < cols_) ? length : cols_;
+    for (uint8_t col = 0; col < count; col++)
+    {
+        drawDrumStep(col, pattern[col], row);
+        delay(Config::DRAW_DELAY_MS);
+    }
+}
+
+void Display::printText(uint8_t col, uint8_t row, const char *text)
+{
+    if (!ready_ || text == nullptr || col >= cols_ || row >= rows_)
+        return;
+
+    lcd_.setCursor(col, row);
+    lcd_.print(text);
+}
+
+void Display::createDrumGlyphs()
+{
+    // Bit 0 (0b001) = barre basse
+    // Bit 1 (0b010) = barre centrale
+    // Bit 2 (0b100) = barre haute
+    // Bit 3 (0b1000) = inversion (barres blanches sur fond noir)
+    for (uint8_t mask = 0; mask < 16; mask++)
+    {
+        uint8_t top = (mask & 0b100) ? 0b11111 : 0b00000;
+        uint8_t mid = (mask & 0b010) ? 0b11111 : 0b00000;
+        uint8_t bot = (mask & 0b001) ? 0b11111 : 0b00000;
+        uint8_t invMask = (mask & 0b1000) ? 0b11111 : 0b00000;
+
+        uint8_t glyph[8] = {
+            static_cast<uint8_t>(top ^ invMask),
+            static_cast<uint8_t>(top ^ invMask),
+            static_cast<uint8_t>(0b00000 ^ invMask),
+            static_cast<uint8_t>(mid ^ invMask),
+            static_cast<uint8_t>(mid ^ invMask),
+            static_cast<uint8_t>(0b00000 ^ invMask),
+            static_cast<uint8_t>(bot ^ invMask),
+            static_cast<uint8_t>(bot ^ invMask)};
+
+        for (int i = 0; i < 8; i++)
+        {
+            glyphs_[mask][i] = glyph[i];
+        }
+    }
+}
+
+void Display::loadDrumGlyphs()
+{
+    for (uint8_t mask = 1; mask < 8; mask++)
+    {
+        lcd_.createChar(mask, glyphs_[mask]);
+        delay(10);
+    }
+}
