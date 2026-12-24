@@ -19,10 +19,6 @@ class DrumKit
 public:
     // Constructeur
     DrumKit();
-
-    // Interdiction de copier ou d'assigner un DrumKit
-    // On évite d'allouer de la mémoire pour rien
-    // et les problèmes de double libération de mémoire
     DrumKit(const DrumKit &) = delete;
     DrumKit &operator=(const DrumKit &) = delete;
 
@@ -41,7 +37,7 @@ public:
     void renderFrame(float &left, float &right);
 
 private:
-    std::map<DrumSound, Sample*> samples_;
+    std::map<DrumSound, Sample *> samples_;
     Voice voices_[MAX_VOICE_COUNT];
     int nextVoice_ = 0;
 };

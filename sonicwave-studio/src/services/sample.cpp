@@ -5,6 +5,8 @@ author: Matt
 date: 02/12/2026
 ------------------------------------------ */
 
+#include <iostream>
+
 #include "config.h"
 #include "services/sample.h"
 
@@ -17,7 +19,7 @@ Sample::Sample(std::string audioFilePath)
 
     if (ma_decode_file(audioFilePath.c_str(), &config, &frames, &pcm) != MA_SUCCESS)
     {
-        std::fprintf(stderr, "Impossible de charger %s\n", audioFilePath.c_str());
+        std::cout << "Impossible de charger " << audioFilePath.c_str() << std::endl;
     }
 
     pcm_ = static_cast<float *>(pcm);

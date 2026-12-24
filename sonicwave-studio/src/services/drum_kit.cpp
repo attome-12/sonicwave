@@ -11,9 +11,9 @@ date: 25/11/2026
 
 DrumKit::DrumKit()
 {
-    samples_[DrumSound::Kick] = new Sample(DRUM_KIT_PATH + KICK_FILE);
-    samples_[DrumSound::Snare] = new Sample(DRUM_KIT_PATH + SNARE_FILE);
-    samples_[DrumSound::HiHat] = new Sample(DRUM_KIT_PATH + HIHAT_FILE);
+    samples_[DrumSound::Kick] = new Sample(DRUM_KIT_PATH + DRUM_KIT_NAME + "/" + KICK_FILE);
+    samples_[DrumSound::Snare] = new Sample(DRUM_KIT_PATH + DRUM_KIT_NAME + "/" + SNARE_FILE);
+    samples_[DrumSound::HiHat] = new Sample(DRUM_KIT_PATH + DRUM_KIT_NAME + "/" + HIHAT_FILE);
 
     for (Voice &v : voices_)
     {
@@ -27,6 +27,9 @@ DrumKit::DrumKit()
 
 DrumKit::~DrumKit()
 {
+    delete samples_[DrumSound::Kick];
+    delete samples_[DrumSound::Snare];
+    delete samples_[DrumSound::HiHat];
 }
 
 DrumPattern DrumKit::makeEmptyPattern()

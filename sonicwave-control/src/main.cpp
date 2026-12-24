@@ -1,27 +1,32 @@
-#include <Arduino.h>
+/* --- main.cpp --- */
 
-void setup() {
-  // Initialisation de la liaison série à 115200 bauds
-  Serial.begin(115200);
-  delay(3000);
+/* ------------------------------------------
+Author: Matt
+Date: 20/11/2026
+------------------------------------------ */
 
-  // LED
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, HIGH);
+#include "app/app.h"
+#include "core/config.h"
+
+App app;
+
+void setup()
+{
+    delay(Config::STARTUP_DELAY_MS);
+    
+    if (!app.init()) {
+        // Erreur d'initialisation - clignotement rapide LED_BUILTIN
+        pinMode(Config::PIN_STATUS_LED, OUTPUT);
+        while (true) {
+            digitalWrite(Config::PIN_STATUS_LED, Config::STATUS_LED_ON_LEVEL);
+            delay(Config::ERROR_BLINK_MS);
+            digitalWrite(Config::PIN_STATUS_LED, !Config::STATUS_LED_ON_LEVEL);
+            delay(Config::ERROR_BLINK_MS);
+        }
+    }
 }
 
-void loop() {
-  // Vérifie si des données sont disponibles sur le port série
-  if (Serial.available() > 0) {
-    // Lit la chaîne de caractères jusqu'à un retour à la ligne
-    String receivedString = Serial.readStringUntil('\n');
-    receivedString.trim(); // Nettoie les espaces/retours chariot
-
-    // Répond au PC
-    digitalWrite(LED_BUILTIN, LOW); // Allume la LED
-    Serial.print("Bien reçu::: ");
-    Serial.println(receivedString);
-    delay(100); // Attente
-    digitalWrite(LED_BUILTIN, HIGH); // Éteint la LED
-  }
+void loop()
+{
+    app.run();
 }

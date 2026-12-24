@@ -11,9 +11,8 @@ Date: 25/11/2026
 #include "miniaudio.h"
 
 #include "config.h"
-#include "services/drum_kit.h"
-#include "services/event_queue.h"
 #include "services/sequencer.h"
+#include "services/event_queue.h"
 
 #include <atomic>
 #include <thread>
@@ -28,11 +27,20 @@ public:
 
   bool start();
   void stop();
-  void setBpm(double bpm);
+
+  // Connexion aux singletons possédés par App
+  void setDrumKit(DrumKit &kit);
+  void setSequencer(Sequencer &seq);
+  void setEventQueue(EventQueue &queue);
+
+  // Accès aux singletons (optionnel, pour inspection ou test)
+  DrumKit &getDrumKit();
+  Sequencer &getSequencer();
+  EventQueue &getEventQueue();
 
 private:
   static void dataCallback(ma_device *device, void *output, const void *input, ma_uint32 frameCount);
-  void process(float *out, ma_uint32 frameCount);
+  void process(float *out, ma_uint32 frameCount); // 44100 fois par seconde, dans le thread audio
   void loggerLoop();
 
   ma_device device_{};
@@ -40,9 +48,9 @@ private:
   double sampleRate_ = DEFAULT_SAMPLE_RATE;
   double framePosition_ = 0.0; // horloge audio, en frames
 
-  DrumKit drumKit_;
-  Sequencer sequencer_;
-  EventQueue logQueue_;
+  DrumKit *drumKit_ = nullptr;
+  Sequencer *sequencer_ = nullptr;
+  EventQueue *logQueue_ = nullptr;
 
   std::thread logger_;
   std::atomic<bool> running_{false};
